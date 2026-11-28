@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NN Couture — Boutique</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: #f7f2ea; color: #1b2036; }
+  .boite { max-width: 440px; margin: 0 auto; padding: 28px 18px 40px; text-align: center; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30px; margin: 0 0 2px; color: #1E2A5A; letter-spacing: .5px; }
+  .sous { color: #C0784F; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px; }
+  p { font-size: 16px; line-height: 1.5; margin: 10px 0; }
+  .ar { direction: rtl; }
+  .fleche { position: fixed; top: 6px; right: 14px; font-size: 44px; line-height: 1; color: #C0784F; animation: bouge 1s ease-in-out infinite alternate; }
+  @keyframes bouge { from { transform: translate(0, 6px); } to { transform: translate(4px, -2px); } }
+  .etapes { background: #fff; border: 2px solid #1E2A5A; border-radius: 14px; padding: 14px 16px; margin: 18px 0 10px; text-align: left; font-size: 17px; line-height: 1.6; }
+  .etapes.ar { text-align: right; }
+  .etapes b { font-size: 18px; }
+  .num { display: inline-block; width: 26px; height: 26px; border-radius: 13px; background: #1E2A5A; color: #fff; text-align: center; line-height: 26px; font-size: 15px; margin: 0 6px; }
+  .btn { display: block; width: 100%; box-sizing: border-box; margin: 16px 0 6px; padding: 15px; border: 0; border-radius: 12px; background: #1E2A5A; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; font-family: inherit; }
+  .btn.wa { background: #1fa855; font-size: 18px; margin-top: 8px; }
+  .petit2 { font-size: 14px; color: #555; margin: 4px 0 0; }
+  .ou { color: #999; margin: 16px 0 4px; }
+  .lien { word-break: break-all; font-size: 15px; color: #444; background: #eee; border-radius: 8px; padding: 8px; user-select: all; -webkit-user-select: all; }
+  .ok { color: #1a7f37; font-weight: 600; min-height: 1.4em; }
+  .petit { display: inline-block; margin-top: 14px; color: #666; font-size: 14px; }
+  .diag { margin-top: 22px; color: #aaa; font-size: 11px; }
+  #attente { color: #666; }
+</style>
+</head>
+<body>
+<div class="boite">
+  <h1>NN Couture</h1>
+  <p class="sous">Collection hiver</p>
+  <p id="attente">Ouverture de la boutique…</p>
+  <div id="iphone" hidden>
+    <div class="fleche" aria-hidden="true">↗</div>
+    <a class="btn wa" id="wa" href="https://wa.me/212674896264?text=Bonjour%20NN%20Couture%2C%20je%20veux%20commander%20%2F%20%D8%A8%D8%BA%D9%8A%D8%AA%20%D9%86%D8%B7%D9%84%D8%A8">Commander sur WhatsApp · اطلب عبر واتساب</a>
+    <p class="petit2">Le plus simple : on vous répond avec les photos et les prix · الأسهل: كنجاوبوكم بالتصاور والأثمنة</p>
+    <p class="ou">— ou —</p>
+    <p><b>Ouvrez la boutique dans Safari :</b></p>
+    <div class="etapes">
+      <span class="num">1</span> Touchez <b>⋯</b> en haut à droite<br>
+      <span class="num">2</span> Choisissez <b>« Ouvrir dans le navigateur externe »</b> (ou « Ouvrir dans Safari »)
+    </div>
+    <div class="etapes ar">
+      <span class="num">1</span> اضغطوا على <b>⋯</b> في الأعلى على اليمين<br>
+      <span class="num">2</span> اختاروا <b>«فتح في المتصفح الخارجي»</b> أو «فتح في Safari»
+    </div>
+    <p>Ou copiez le lien et collez-le dans Safari · أو انسخوا الرابط والصقوه في Safari</p>
+    <button class="btn" id="copier" type="button">Copier le lien · نسخ الرابط</button>
+    <p class="ok" id="copie" aria-live="polite"></p>
+    <div class="lien" id="lien"></div>
+    <a class="petit" id="essai" href="#">Essayer d'ouvrir Safari automatiquement</a>
+    <div class="diag" id="diag"></div>
+  </div>
+</div>
+<script>
+(function () {
+  /* Page pont NN Couture (28/11/2026), même logique que la page pont KI&N (PONT_LIEN, v2 du 24/11) :
+     iPhone dans Facebook / Instagram = consignes Safari + WhatsApp NN Couture ; partout ailleurs : redirection immédiate vers
+     la vitrine NN Couture (M04). Adresse tout en minuscules (Facebook met les liens en minuscules sur téléphone). ?apercu=iphone force l'écran iPhone. */
+  var DEST = 'https://script.google.com/macros/s/AKfycbxZ4Rnvmhv5rytPRJ6mr0qD37k4_3TUeTSDHuDiXZv4Q1SR0ud28Bk6DGr7NmLrBzW1/exec';
+  var reste = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && p !== 'apercu=iphone'; });
+  var cible = DEST + (reste.length ? '?' + reste.join('&') : '');
+  var ua = navigator.userAgent || '';
+  var apercu = /[?&]apercu=iphone(&|$)/.test(location.search);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var integre = /FBAN|FBAV|FBIOS|FB_IAB|Instagram|Messenger|Threads|BytedanceWebview|musical_ly|Snapchat/i.test(ua);
+  if (!apercu && !(ios && integre)) { location.replace(cible); return; }
+  var $ = function (id) { return document.getElementById(id); };
+  $('attente').hidden = true;
+  $('iphone').hidden = false;
+  var court = (location.origin && /^https:/.test(location.origin) ? location.origin + location.pathname : 'https://kinadmin01.github.io/nncouture/') + (reste.length ? '?' + reste.join('&') : '');
+  $('lien').textContent = court;
+  var appli = /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FBIOS|FB_IAB/i.test(ua) ? 'Facebook' : /Messenger/i.test(ua) ? 'Messenger' : 'autre';
+  var v = (ua.match(/OS (\d+)_(\d+)/) || []);
+  $('diag').textContent = appli + ' · iOS ' + (v[1] ? v[1] + '.' + v[2] : '?');
+  function essaiSafari() {
+    var f = document.createElement('iframe');
+    f.style.display = 'none';
+    f.src = 'x-safari-' + cible;
+    document.body.appendChild(f);
+    setTimeout(function () { try { f.remove(); } catch (e) {} }, 3000);
+  }
+  function montre(t) { $('copie').textContent = t; }
+  function copieSecours() {
+    var r = document.createRange(); r.selectNodeContents($('lien'));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    montre(ok ? '✓ Lien copié : ouvrez Safari et collez-le · تم النسخ' : 'Appuyez longuement sur le lien ci-dessous pour le copier');
+  }
+  $('copier').addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(court).then(function () { montre('✓ Lien copié : ouvrez Safari et collez-le · تم النسخ'); }, copieSecours);
+    } else { copieSecours(); }
+  });
+  $('essai').addEventListener('click', function (e) { e.preventDefault(); essaiSafari(); });
+  if (!apercu) { try { essaiSafari(); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
